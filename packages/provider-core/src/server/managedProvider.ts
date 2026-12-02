@@ -1,5 +1,7 @@
 import {
+  type BackgroundDemand,
   DEFAULT_PROVIDER_HEALTH_REFRESH_INTERVAL,
+  type ProviderInstanceId,
   type ServerProvider,
   ServerSettingsError,
 } from "@t3tools/contracts";
@@ -19,6 +21,8 @@ import * as Semaphore from "effect/Semaphore";
 import * as ProviderHost from "./ProviderHost.ts";
 import {
   applyUsageLimitsUpdate,
+  applyUsageReadFailure,
+  applyUsageReading,
   makeUsageLimits,
   resolveUsageLimitsAfterProbe,
 } from "./usageLimits.ts";
@@ -58,6 +62,32 @@ function keepKnownLatestVersion(previous: ServerProvider, probed: ServerProvider
 }
 
 const FAILED_CHECK_RECHECK_DELAY = "30 seconds";
+
+/** Generic provider-status demand, or demand for this one instance. */
+const shouldRunProviderStatusWork = (
+  host: Pick<ProviderHost.ProviderHost["Service"], "shouldRunBackgroundWork">,
+  instanceId: ProviderInstanceId,
+): Effect.Effect<boolean> =>
+  host
+    .shouldRunBackgroundWork({ type: "provider-status" })
+    .pipe(
+      Effect.flatMap((generic) =>
+        generic
+          ? Effect.succeed(true)
+          : host.shouldRunBackgroundWork({ type: "provider-status", instanceId }),
+      ),
+    );
+
+export const providerStatusDemand = (
+  host: Pick<ProviderHost.ProviderHost["Service"], "backgroundDemand">,
+  instanceId: ProviderInstanceId,
+): Effect.Effect<BackgroundDemand> =>
+  host.backgroundDemand({ type: "provider-status" }).pipe(
+    Effect.filterOrElse(
+      (generic) => generic !== "none",
+      () => host.backgroundDemand({ type: "provider-status", instanceId }),
+    ),
+  );
 
 /**
  * True inside a `checkProvider` whose failure over a ready provider is discarded for a recheck.
@@ -345,6 +375,30 @@ export const makeManagedServerProvider = Effect.fn("makeManagedServerProvider")(
     },
   );
 
+  const recordUsageReading: NonNullable<ManagedServerProvider["recordUsageReading"]> =
+    Effect.fnUntraced(function* (reading) {
+      const snapshotToPublish = yield* Ref.modify(snapshotStateRef, (state) => {
+        const previous = state.snapshot.usageLimits;
+        const usageLimits =
+          reading._tag === "ok"
+            ? applyUsageReading({ previous, reading: reading.limits })
+            : applyUsageReadFailure({
+                previous,
+                at: reading.at,
+                reason: reading.reason,
+                retryAt: reading.retryAt,
+              });
+        if (usageLimits === previous) {
+          return [null, state] as const;
+        }
+        const snapshot = withUsageLimits(state.snapshot, usageLimits);
+        return [snapshot, { ...state, snapshot }] as const;
+      });
+      if (snapshotToPublish !== null) {
+        yield* PubSub.publish(changesPubSub, snapshotToPublish);
+      }
+    });
+
   const refreshSnapshot = Effect.fn("refreshSnapshot")(function* () {
     const nextSettings = yield* input.getSettings;
     return yield* applySnapshot(nextSettings, { forceRefresh: true });
@@ -503,12 +557,7 @@ export const makeManagedServerProvider = Effect.fn("makeManagedServerProvider")(
     ) {
       return false;
     }
-    const instanceId = state.snapshot.instanceId;
-    const [genericDemand, instanceDemand] = yield* Effect.all([
-      host.shouldRunBackgroundWork({ type: "provider-status" }),
-      host.shouldRunBackgroundWork({ type: "provider-status", instanceId }),
-    ]);
-    return genericDemand || instanceDemand;
+    return yield* shouldRunProviderStatusWork(host, state.snapshot.instanceId);
   });
 
   const getRefreshInterval =
@@ -601,6 +650,7 @@ export const makeManagedServerProvider = Effect.fn("makeManagedServerProvider")(
       .resolveMaintenance({ fresh: true })
       .pipe(Effect.andThen(refreshSnapshot), Effect.tapError(Effect.logError), Effect.orDie),
     applyUsageLimits,
+    recordUsageReading,
     refreshUsage: refreshUsage(),
     get streamChanges() {
       return Stream.fromPubSub(changesPubSub);

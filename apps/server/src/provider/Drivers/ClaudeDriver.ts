@@ -30,6 +30,11 @@ import {
 import { ProviderDriverError } from "../Errors.ts";
 import { claudeUsageReader } from "./claudeUsage.ts";
 import { makeClaudeScopedLimitNames, recordClaudeUsageResponse } from "../claudeUsageLimits.ts";
+import {
+  expireSharedClaudeUsage,
+  readClaudeResetCreditsShared,
+  startClaudeUsagePoller,
+} from "../claudeUsagePoller.ts";
 import * as ClaudeResetCredits from "../claudeResetCredits.ts";
 import * as ResetCreditCoordinator from "../resetCreditCoordinator.ts";
 import {
@@ -39,7 +44,10 @@ import {
   probeClaudeWorkspaceSnapshot,
   type ClaudeCapabilitiesProbe,
 } from "../ClaudeProvider.ts";
-import { makeManagedServerProvider } from "@t3tools/provider-core/server/managedProvider";
+import {
+  makeManagedServerProvider,
+  providerStatusDemand,
+} from "@t3tools/provider-core/server/managedProvider";
 import * as ModelCatalog from "@t3tools/provider-core/server/ModelCatalog";
 import {
   resolveClaudeModelCatalog,
@@ -309,9 +317,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
               (version) =>
                 usageAccess.pipe(
                   Effect.flatMap((allowed) =>
-                    allowed
-                      ? ClaudeResetCredits.readClaudeResetCredits(configDir, version)
-                      : Effect.undefined,
+                    allowed ? readClaudeResetCreditsShared(configDir, version) : Effect.undefined,
                   ),
                   Effect.provideService(HttpClient.HttpClient, httpClient),
                   Effect.provideService(FileSystem.FileSystem, fileSystem),
@@ -386,7 +392,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
       // Reset credits need Claude's sign-in token, which T3 reads only with usage access.
       const resetCredits =
         usesSavedOAuth && !usageLimits.unavailable && version && (yield* usageAccess)
-          ? yield* ClaudeResetCredits.readClaudeResetCredits(configDir, version)
+          ? yield* readClaudeResetCreditsShared(configDir, version)
           : undefined;
       return {
         usageLimits: resetCredits ? { ...usageLimits, resetCredits } : usageLimits,
@@ -444,6 +450,19 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
     );
     readCurrentSnapshot = snapshot.getSnapshot;
 
+    // Disabled instances keep the loop idle; it reads the instance's own login, not the CLI.
+    yield* startClaudeUsagePoller({
+      configDir,
+      scopedLimitNames,
+      getSnapshot: snapshot.getSnapshot,
+      demand: providerStatusDemand(host, instanceId),
+      record: (reading) => snapshot.recordUsageReading?.(reading) ?? Effect.void,
+    }).pipe(
+      Effect.provideService(HttpClient.HttpClient, httpClient),
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(Path.Path, path),
+    );
+
     // Same rules as Codex: serialised on the config directory that holds the
     // login, one request id kept until Claude answers (a cooldown or rate
     // limit is an answer), then a re-probe.
@@ -494,6 +513,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
           outcome,
           getSnapshot: snapshot.getSnapshot,
           refresh: Cache.invalidateAll(capabilitiesProbeCache).pipe(
+            Effect.andThen(expireSharedClaudeUsage(configDir)),
             Effect.andThen(snapshot.refresh),
           ),
         }).pipe(

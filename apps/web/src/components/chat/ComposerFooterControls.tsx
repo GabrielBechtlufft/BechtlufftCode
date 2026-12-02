@@ -1,4 +1,9 @@
-import type { ModelSelection, ProviderInstanceId, RuntimeMode } from "@t3tools/contracts";
+import type {
+  EnvironmentId,
+  ModelSelection,
+  ProviderInstanceId,
+  RuntimeMode,
+} from "@t3tools/contracts";
 import { createModelSelection } from "@t3tools/shared/model";
 import { T, useGT, useMessages } from "gt-react";
 import { type ComponentProps, memo, use, useId, useRef, useState } from "react";
@@ -6,6 +11,7 @@ import { type ComponentProps, memo, use, useId, useRef, useState } from "react";
 import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Menu, MenuPopup, MenuTrigger } from "../ui/menu";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { ClaudeUsageIndicator, type ClaudeUsageDetailControl } from "./ClaudeUsageIndicator";
 import { ComposerControl, ComposerControlIcon } from "./ComposerControl";
 import { focusRequestedPermission, useComposerMenuProps } from "./composerEventScope";
 import { ComposerPrimaryActions } from "./ComposerPrimaryActions";
@@ -199,6 +205,9 @@ export function ComposerPermissionsSection(props: {
 
 export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryActions(props: {
   children?: React.ReactNode;
+  environmentId: EnvironmentId;
+  usageDetail: ClaudeUsageDetailControl;
+  usageCompact: boolean;
   compact: boolean;
   canOperateThread: boolean;
   isPreparingWorktree: boolean;
@@ -235,6 +244,11 @@ export const ComposerFooterPrimaryActions = memo(function ComposerFooterPrimaryA
 }) {
   return (
     <>
+      <ClaudeUsageIndicator
+        environmentId={props.environmentId}
+        compact={props.usageCompact}
+        detail={props.usageDetail}
+      />
       <ComposerPrimaryActions
         compact={props.compact}
         canOperateThread={props.canOperateThread}

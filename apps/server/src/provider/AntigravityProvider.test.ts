@@ -120,6 +120,7 @@ const makeLayerTest = (runBackgroundWork: boolean) =>
     Layer.provideMerge(
       Layer.mock(BackgroundPolicy.BackgroundPolicy)({
         shouldRunScopeWork: () => Effect.succeed(runBackgroundWork),
+        scopeDemand: () => Effect.succeed(runBackgroundWork ? "background" : "none"),
       }),
     ),
     Layer.provideMerge(ServerSettings.layerTest()),

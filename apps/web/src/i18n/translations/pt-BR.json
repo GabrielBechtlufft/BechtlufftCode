@@ -13295,5 +13295,8 @@
   "987dc6b9898eff50": "Execução do fluxo de trabalho",
   "cc33fdbe7deb587e": "Selecione uma execução primeiro",
   "e3588d60727537d6": "Não foi possível mover a mensagem da fila para o stash",
-  "4cc9772e657ae667": "A mensagem ainda está na fila."
+  "4cc9772e657ae667": "A mensagem ainda está na fila.",
+  "4ed1dc40a9fb1b93": "Reinicia {time} · em {duration}",
+  "a4a9ebf428fb8071": "Limites de uso: {summary}",
+  "15d35431acfaff37": "Ainda sem leitura semanal"
 }

@@ -25,7 +25,9 @@ import {
   collectProviderUsageLimits,
   hasProviderUsageLimits,
   isUsageLimitsCommand,
+  selectClaudeUsageAccounts,
 } from "@t3tools/shared/usageLimits";
+import { ClaudeUsageIndicator } from "../usage/ClaudeUsageIndicator";
 import { StackActions, useFocusEffect, useNavigation } from "@react-navigation/native";
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import type { ReactNode } from "react";
@@ -260,6 +262,17 @@ function SendActionButton(props: {
   );
 }
 
+/** Outside the component: reading the clock during render is impure. */
+function hasClaudeUsageAccount(serverConfig: T3ServerConfig | null) {
+  return (
+    selectClaudeUsageAccounts({
+      providers: serverConfig?.providers ?? [],
+      sources: serverConfig?.usageLimitSources,
+      now: Date.now(),
+    }).length > 0
+  );
+}
+
 export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps) {
   const gt = useGT();
   const messages = useMessages();
@@ -407,6 +420,12 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     messages,
   );
   const sendLabel = sendPresentation.label;
+  // Without a Claude account the detail sheet has nothing to show; the inline limits panel does.
+  const openClaudeUsage = () => {
+    if (hasClaudeUsageAccount(props.serverConfig)) {
+      navigation.navigate("ClaudeUsage", { environmentId: props.environmentId });
+    } else openUsageLimits();
+  };
   const openUsageLimits = () => {
     const report = collectProviderUsageLimits(
       currentModelSelection.instanceId,
@@ -814,6 +833,8 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
             onPress={openSettings}
           />
         ) : null}
+
+        <ClaudeUsageIndicator environmentId={props.environmentId} onPress={openClaudeUsage} />
 
         <ComposerSurface
           animateLayout={false}

@@ -13303,5 +13303,8 @@
   "987dc6b9898eff50": "Uruchomienie przepływu pracy",
   "cc33fdbe7deb587e": "Najpierw wybierz uruchomienie",
   "e3588d60727537d6": "Nie udało się przenieść wiadomości z kolejki do schowka",
-  "4cc9772e657ae667": "Wiadomość nadal jest w kolejce."
+  "4cc9772e657ae667": "Wiadomość nadal jest w kolejce.",
+  "4ed1dc40a9fb1b93": "Reset {time} · za {duration}",
+  "a4a9ebf428fb8071": "Limity użycia: {summary}",
+  "15d35431acfaff37": "Brak jeszcze odczytu tygodniowego"
 }

@@ -175,6 +175,7 @@ import {
 } from "@t3tools/shared/composerContextReferences";
 import {
   shouldUseCompactComposerPrimaryActions,
+  shouldUseCompactComposerUsage,
   shouldUseCompactComposerFooter,
 } from "../composerFooterLayout";
 import {
@@ -236,6 +237,7 @@ import {
   ComposerRestingImagePreviews,
 } from "./ComposerAttachmentStrip";
 import { CollapsedComposerStopAction, ComposerPrimaryActions } from "./ComposerPrimaryActions";
+import { createClaudeUsageDetail } from "./ClaudeUsageIndicator";
 import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { resolveComposerMenuActiveItemId } from "./composerMenuHighlight";
@@ -1161,6 +1163,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const [isDragOverComposer, setIsDragOverComposer] = useState(false);
   const [isComposerFooterCompact, setIsComposerFooterCompact] = useState(false);
   const [isComposerPrimaryActionsCompact, setIsComposerPrimaryActionsCompact] = useState(false);
+  const [isComposerUsageCompact, setIsComposerUsageCompact] = useState(false);
+  const [usageDetail] = useState(createClaudeUsageDetail);
   const [isComposerModelPickerOpen, setIsComposerModelPickerOpen] = useState(false);
   const isMobileViewport = useMediaQuery("max-sm");
   const isSoftwareKeyboardOpen = useSoftwareKeyboardOpen();
@@ -1718,6 +1722,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         shouldUseCompactComposerFooter(composerFormWidth, options) &&
           shouldUseCompactComposerPrimaryActions(composerFormWidth, options),
       );
+      setIsComposerUsageCompact(shouldUseCompactComposerUsage(composerFormWidth, options));
     };
 
     measureCompactLayouts();
@@ -4294,6 +4299,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     {composerControls}
                   </div>
                   <ComposerFooterPrimaryActions
+                    environmentId={environmentId}
+                    usageDetail={usageDetail}
+                    usageCompact={isComposerUsageCompact}
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}
                     compact={isComposerPrimaryActionsCompact}
