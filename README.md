@@ -4,9 +4,9 @@
   </a>
 </p>
 
-<h1 align="center">T3 Code</h1>
+<h1 align="center">BechtlufftCode</h1>
 
-<p align="center">The open-source control plane for coding agents.</p>
+<p align="center">My personal fork of <a href="https://github.com/pingdotgg/t3code">T3 Code</a>, the open-source control plane for coding agents.</p>
 
 <p align="center">
   <a href="https://t3.codes/download"><strong>Download</strong></a> ·
