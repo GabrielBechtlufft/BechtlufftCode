@@ -42,6 +42,8 @@ const NOOP_OPEN_ATTACHMENT = (_attachment: ChatFileAttachment) => {};
 
 import { resolveChatListAnchoredEndSpace } from "@t3tools/shared/chatList";
 import { observeVisibleAnimation } from "../../lib/visibleAnimation";
+import { Mascot } from "../mascot/Mascot";
+import { useJustCompleted } from "../mascot/useJustCompleted";
 import {
   memo,
   use,
@@ -563,6 +565,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
       return next;
     });
   };
+
+  const justCompleted = useJustCompleted(isWorking, listIdentityKey);
 
   // An interrupted run opens its fold; a newer run closes the previous run's.
   const [observedLatestRun, setObservedLatestRun] = useState({
@@ -1379,6 +1383,11 @@ const ConversationTimeline = memo(function ConversationTimeline({
     >
       {gapControls(null)}
       {footer}
+      {justCompleted && latestRun?.status === "completed" ? (
+        <div className="chat-content-lane px-1 pb-2">
+          <Mascot state="done" className="size-16" />
+        </div>
+      ) : null}
       {unmatchedPendingApprovals.length > 0 ? (
         <TimelineRowCtx value={sharedState}>
           <div className="messages-timeline-row-frame">

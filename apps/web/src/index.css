@@ -1229,12 +1229,12 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     /* The canvas is true black, matching the sidebar. Raised surfaces keep the tone they had
        over neutral-950, so cards, popovers, and the composer still lift. Borders and hover
        states provide separation without milky gray fills. */
-    --background: #000;
-    --surface-raised: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --background: #13101c;
+    --surface-raised: #1c1829;
     --foreground: var(--color-neutral-100);
-    --card: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --card: #1c1829;
     --card-foreground: var(--color-neutral-100);
-    --popover: color-mix(in srgb, var(--color-neutral-950) 97%, var(--color-white));
+    --popover: #1c1829;
     --popover-foreground: var(--color-neutral-100);
     --primary: oklch(0.575 0.234 292);
     --secondary: --alpha(var(--color-white) / 3%);
@@ -1244,7 +1244,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --accent: --alpha(var(--color-white) / 4%);
     --accent-foreground: var(--color-neutral-100);
     /* A user turn sits above the composer tone, level with the selected sidebar row. */
-    --message-surface: color-mix(in srgb, var(--color-neutral-950) 92%, var(--color-white));
+    --message-surface: #262038;
     --error: color-mix(in srgb, var(--color-red-500) 90%, var(--color-white));
     --error-foreground: var(--color-red-400);
     --tool-error-icon: #fca5a5;
@@ -1257,7 +1257,7 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     --warning-foreground: var(--color-amber-400);
     --warning-surface: color-mix(in srgb, var(--warning) 16%, transparent);
     --update-foreground: var(--color-violet-400);
-    --sidebar: var(--card);
+    --sidebar: #181423;
     --sidebar-control-surface: var(--muted);
     --sidebar-row-hover: var(--accent);
     --sidebar-row-active: var(--accent);
@@ -1293,13 +1293,13 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   --sidebar-stage-fade: var(--sidebar);
 
   @variant dark {
-    --background: #000;
+    --background: #181423;
     --foreground: #f1f3f7;
-    --card: #000;
+    --card: #181423;
     --card-foreground: var(--foreground);
-    --accent: #191a1d;
+    --accent: #262038;
     --accent-foreground: #f7f9ff;
-    --muted: #0a0a0a;
+    --muted: #1f1a2d;
     --muted-foreground: #a3a3a3;
     --border: rgb(255 255 255 / 8%);
     --input: rgb(255 255 255 / 18%);
@@ -2750,4 +2750,110 @@ code {
 
 .messages-timeline-scroll:focus-visible {
   outline: none;
+}
+
+/* The fork's mascot: frames hold (step-end) and most loops stop, so it rarely repaints. */
+.mascot {
+  background-repeat: no-repeat;
+}
+
+.mascot[data-mascot="idle"] {
+  animation: mascot-idle 6s step-end 4;
+}
+
+.mascot[data-mascot="wave"] {
+  animation: mascot-wave 3s step-end 3;
+}
+
+.mascot[data-mascot="think"] {
+  animation: mascot-two-frames 2.4s step-end infinite;
+}
+
+.mascot[data-mascot="work"] {
+  animation: mascot-work 2s step-end infinite;
+}
+
+.mascot[data-mascot="done"] {
+  animation: mascot-done 1.2s step-end 3;
+}
+
+@keyframes mascot-idle {
+  0%,
+  40%,
+  80%,
+  91% {
+    background-position-x: 0%;
+  }
+  25%,
+  65% {
+    background-position-x: 50%;
+  }
+  88% {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes mascot-wave {
+  0%,
+  20%,
+  40%,
+  90% {
+    background-position-x: 0%;
+  }
+  10%,
+  50% {
+    background-position-x: 33.333%;
+  }
+  30% {
+    background-position-x: 66.667%;
+  }
+  80% {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes mascot-two-frames {
+  0% {
+    background-position-x: 0%;
+  }
+  50% {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes mascot-work {
+  0%,
+  20%,
+  40% {
+    background-position-x: 0%;
+  }
+  10%,
+  30%,
+  50% {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes mascot-done {
+  0%,
+  60%,
+  85% {
+    background-position-x: 0%;
+  }
+  15%,
+  45% {
+    background-position-x: 33.333%;
+  }
+  30% {
+    background-position-x: 66.667%;
+  }
+  70% {
+    background-position-x: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot[data-mascot] {
+    animation: none;
+  }
 }
