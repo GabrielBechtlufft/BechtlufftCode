@@ -80,4 +80,5 @@ it("agrees with an uncached run after a new file takes over an import or an impo
   } finally {
     NodeFS.rmSync(cwd, { recursive: true, force: true });
   }
-});
+  // Seven real Knip runs take more than the default minute on GitHub's 4-core runners.
+}, 180_000);
