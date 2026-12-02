@@ -262,6 +262,17 @@ function SendActionButton(props: {
   );
 }
 
+/** Outside the component: reading the clock during render is impure. */
+function hasClaudeUsageAccount(serverConfig: T3ServerConfig | null) {
+  return (
+    selectClaudeUsageAccounts({
+      providers: serverConfig?.providers ?? [],
+      sources: serverConfig?.usageLimitSources,
+      now: Date.now(),
+    }).length > 0
+  );
+}
+
 export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps) {
   const gt = useGT();
   const messages = useMessages();
@@ -411,14 +422,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const sendLabel = sendPresentation.label;
   // Without a Claude account the detail sheet has nothing to show; the inline limits panel does.
   const openClaudeUsage = () => {
-    const hasClaude =
-      selectClaudeUsageAccounts({
-        providers: props.serverConfig?.providers ?? [],
-        sources: props.serverConfig?.usageLimitSources,
-        now: Date.now(),
-      }).length > 0;
-    if (hasClaude) navigation.navigate("ClaudeUsage", { environmentId: props.environmentId });
-    else openUsageLimits();
+    if (hasClaudeUsageAccount(props.serverConfig)) {
+      navigation.navigate("ClaudeUsage", { environmentId: props.environmentId });
+    } else openUsageLimits();
   };
   const openUsageLimits = () => {
     const report = collectProviderUsageLimits(
