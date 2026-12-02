@@ -482,11 +482,38 @@ function legacyThemeMode(theme: ThemePreference): ThemeAppearance | null {
   return theme === LEGACY_T3_CHAT_DARK_THEME_ID ? "dark" : null;
 }
 
+// This fork's graphite-violet dark surfaces. index.css paints the same values on web.
+const BECHTLUFFT_DARK_SURFACES: Partial<ThemeColors> = {
+  canvas: "#13101c",
+  chrome: "#13101c",
+  toolbar: "#13101c",
+  toolbarBorder: "#2a243c",
+  toolbarControl: "#1c1829",
+  toolbarControlHover: "#221d31",
+  surface: "#1c1829",
+  surfaceRaised: "#1c1829",
+  surfaceOverlay: "#1c1829",
+  border: "#2a243c",
+  input: "#332c49",
+  secondary: "#1c1829",
+  muted: "#1c1829",
+  accentSurface: "#221d31",
+  messageSurface: "#262038",
+  codeBackground: "#1c1829",
+  sidebar: "#181423",
+  sidebarControlSurface: "#1f1a2d",
+  sidebarRowHover: "#221d31",
+  sidebarRowActive: "#2a243c",
+  sidebarRowSelected: "#1f1a2d",
+  sidebarBorder: "#262038",
+  terminalBackground: "#13101c",
+};
+
 export function getStandardThemeColors(appearance: ThemeAppearance): ThemeColors {
   if (appearance === "dark") {
     return (standardDarkThemeColors ??= decodeThemeColors({
       ...T3_CODE_DARK_THEME_COLORS,
-      canvas: "#000000",
+      ...BECHTLUFFT_DARK_SURFACES,
     }));
   }
   return (standardLightThemeColors ??= decodeThemeColors(T3_CODE_LIGHT_THEME_COLORS));
@@ -495,7 +522,7 @@ export function getStandardThemeColors(appearance: ThemeAppearance): ThemeColors
 // index.css paints the light bubble a step darker than the shared palette mobile uses.
 const STANDARD_WEB_PAINTED_COLORS: Record<ThemeAppearance, Partial<ThemeColors>> = {
   light: { messageSurface: "#ebebed" },
-  dark: { canvas: "#000000", messageSurface: "#1e1e1e" },
+  dark: { canvas: "#13101c", messageSurface: "#262038" },
 };
 
 /** The standard theme as index.css paints it, for solves that measure the page. */
