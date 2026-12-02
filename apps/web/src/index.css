@@ -2751,3 +2751,109 @@ code {
 .messages-timeline-scroll:focus-visible {
   outline: none;
 }
+
+/* The fork's mascot: frames hold (step-end) and most loops stop, so it rarely repaints. */
+.mascot {
+  background-repeat: no-repeat;
+}
+
+.mascot[data-mascot="idle"] {
+  animation: mascot-idle 6s step-end 4;
+}
+
+.mascot[data-mascot="wave"] {
+  animation: mascot-wave 3s step-end 3;
+}
+
+.mascot[data-mascot="think"] {
+  animation: mascot-two-frames 2.4s step-end infinite;
+}
+
+.mascot[data-mascot="work"] {
+  animation: mascot-work 2s step-end infinite;
+}
+
+.mascot[data-mascot="done"] {
+  animation: mascot-done 1.2s step-end 3;
+}
+
+@keyframes mascot-idle {
+  0%,
+  40%,
+  80%,
+  91% {
+    background-position-x: 0%;
+  }
+  25%,
+  65% {
+    background-position-x: 50%;
+  }
+  88% {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes mascot-wave {
+  0%,
+  20%,
+  40%,
+  90% {
+    background-position-x: 0%;
+  }
+  10%,
+  50% {
+    background-position-x: 33.333%;
+  }
+  30% {
+    background-position-x: 66.667%;
+  }
+  80% {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes mascot-two-frames {
+  0% {
+    background-position-x: 0%;
+  }
+  50% {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes mascot-work {
+  0%,
+  20%,
+  40% {
+    background-position-x: 0%;
+  }
+  10%,
+  30%,
+  50% {
+    background-position-x: 100%;
+  }
+}
+
+@keyframes mascot-done {
+  0%,
+  60%,
+  85% {
+    background-position-x: 0%;
+  }
+  15%,
+  45% {
+    background-position-x: 33.333%;
+  }
+  30% {
+    background-position-x: 66.667%;
+  }
+  70% {
+    background-position-x: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot[data-mascot] {
+    animation: none;
+  }
+}
