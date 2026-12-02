@@ -70,6 +70,7 @@ import { GitConfirmSheet } from "./features/threads/git/GitConfirmSheet";
 import { GitOverviewSheet } from "./features/threads/git/GitOverviewSheet";
 import { ThreadPullRequestsSheet } from "./features/threads/ThreadPullRequestsSheet";
 import { ThreadAgentsSheet } from "./features/threads/ThreadAgentsSheet";
+import { ClaudeUsageSheet } from "./features/usage/ClaudeUsageSheet";
 import { LinkedThreadSheet } from "./features/threads/LinkedThreadSheet";
 import { ThreadGuestShareSheet } from "./features/threads/ThreadGuestShareSheet";
 import { ThreadHandoffSheet } from "./features/threads/ThreadHandoffSheet";
@@ -812,6 +813,10 @@ const RootStackConfig = createWorkspaceStackNavigator({
     ThreadAgents: createNativeStackScreen({
       screen: ThreadAgentsSheet,
       options: sheetRoute({ detent: 0.5, androidMaxDetent: 0.9 }),
+    }),
+    ClaudeUsage: createNativeStackScreen({
+      screen: ClaudeUsageSheet,
+      options: { ...sheetRoute({ detent: 0.6, androidMaxDetent: 0.95 }), headerShown: false },
     }),
     LinkedThread: createNativeStackScreen({
       screen: LinkedThreadSheet,

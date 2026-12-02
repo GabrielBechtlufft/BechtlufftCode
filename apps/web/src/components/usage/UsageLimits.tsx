@@ -278,18 +278,20 @@ export function useResetCredit(environmentId: EnvironmentId) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
 
-  const redeem = async () => {
+  /** Resolves to the outcome text, also kept in `status`. */
+  const redeem = async (picked: ResetCreditChoice | null = choice): Promise<string | null> => {
     setConfirming(false);
-    if (!choice || !readEnvironmentScope(environmentId, AuthProvidersManageScope)) return;
+    if (!picked || !readEnvironmentScope(environmentId, AuthProvidersManageScope)) return null;
     setBusy(true);
     setStatus(null);
-    const result = await consume({ environmentId, input: choice.input });
+    const result = await consume({ environmentId, input: picked.input });
     setBusy(false);
-    if (result._tag === "Success") {
-      setStatus(result.value.warning ?? m(OUTCOME_TEXT[result.value.outcome]));
-      return;
-    }
-    setStatus(resetCreditFailureText(result, m));
+    const text =
+      result._tag === "Success"
+        ? (result.value.warning ?? m(OUTCOME_TEXT[result.value.outcome]))
+        : resetCreditFailureText(result, m);
+    setStatus(text);
+    return text;
   };
 
   const confirm = (next: ResetCreditChoice) => {

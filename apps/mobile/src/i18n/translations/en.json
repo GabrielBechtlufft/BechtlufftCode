@@ -5885,5 +5885,10 @@
   "f8cfb0a4af931a49": "Favorites",
   "47d674b1232b75b5": "{count, plural, =1 {Searched pull requests} other {Searched pull requests {count} times}}",
   "bd9130b2a7ca2500": "{count, plural, =1 {Tried to search pull requests} other {Tried to search pull requests {count} times}}",
-  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Searching pull requests} completed {Searched pull requests} failed {Failed to search pull requests} declined {Declined to search pull requests} stopped {Stopped searching pull requests} other {Searching pull requests}}"
+  "f0dd2a6ab5be5bf0": "{status, select, inProgress {Searching pull requests} completed {Searched pull requests} failed {Failed to search pull requests} declined {Declined to search pull requests} stopped {Stopped searching pull requests} other {Searching pull requests}}",
+  "4ed1dc40a9fb1b93": "Resets {time} · in {duration}",
+  "c0c3aa756405c1df": "Resets {time}",
+  "a4a9ebf428fb8071": "Usage limits: {summary}",
+  "f7e7b21af75a75b6": "Opens usage limits",
+  "15d35431acfaff37": "No weekly reading yet"
 }
