@@ -286,7 +286,8 @@ const config: ExpoConfig = {
         "Allow BechtlufftCode to connect to BechtlufftCode servers on your local network or tailnet.",
       // Built with the iOS 27 SDK, only view controllers can hide or style the status bar.
       UIViewControllerBasedStatusBarAppearance: true,
-      NSPhotoLibraryAddUsageDescription: "Allow BechtlufftCode to save images to your photo library.",
+      NSPhotoLibraryAddUsageDescription:
+        "Allow BechtlufftCode to save images to your photo library.",
       // System picture in picture needs background audio to start and survive outside the app.
       UIBackgroundModes: ["audio"],
       ITSAppUsesNonExemptEncryption: false,
@@ -420,7 +421,8 @@ const config: ExpoConfig = {
     [
       "expo-camera",
       {
-        cameraPermission: "Allow BechtlufftCode to access your camera so you can scan pairing QR codes.",
+        cameraPermission:
+          "Allow BechtlufftCode to access your camera so you can scan pairing QR codes.",
         microphonePermission: false,
         barcodeScannerEnabled: true,
         recordAudioAndroid: false,
