@@ -188,7 +188,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold tracking-tight">
-      <BrandAvatar className="size-6" />
+      <BrandAvatar className="size-7" />
       <span className="truncate">
         {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
         {"Bechtlufft"}
