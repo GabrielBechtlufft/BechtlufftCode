@@ -169,6 +169,7 @@ import { isElectron } from "../env";
 import { useActiveThreadRef } from "../hooks/useActiveThreadRef";
 import { composerRequiresModifier } from "../composer-logic";
 import {
+  deriveComposerTaskPlan,
   derivePhase,
   deriveActiveWorkStartedAt,
   deriveCanInterruptRunningThread,
@@ -896,6 +897,7 @@ export default function ChatView(props: ChatViewProps) {
       )
     : undefined;
   const isServerThread = serverThread !== null;
+  const composerTaskPlan = isServerThread ? deriveComposerTaskPlan(serverVisibleTurnItems) : null;
   const activeThread = isServerThread ? serverThread : localDraftThread;
   const serverLatestRun =
     serverProjection === null ? null : deriveLatestThreadRun(serverProjection);
@@ -3973,6 +3975,7 @@ export default function ChatView(props: ChatViewProps) {
                                     ? EMPTY_COMPOSER_BANNER_ITEMS
                                     : composerBannerItems
                                 }
+                                taskPlan={isDraftHeroState ? null : composerTaskPlan}
                                 resumeCompactionTokens={resumeCompactionTokens}
                                 keepFullHistory={keepFullHistory}
                                 onToggleKeepFullHistory={toggleKeepFullHistoryStable}

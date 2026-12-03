@@ -16,7 +16,7 @@ import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import { AsyncResult, type Atom, AtomRegistry } from "effect/reactivity";
-import { createRef, Profiler, useState, type ComponentProps } from "react";
+import { createRef, Profiler, type ComponentProps } from "react";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -24,7 +24,7 @@ const state = vi.hoisted(() => ({
   threadState: null as unknown as Atom.Writable<AsyncResult.AsyncResult<EnvironmentThreadState>>,
   workflow: null as unknown,
   commandResult: undefined as unknown,
-  commandCalls: 0,
+  commandCalls: [] as Array<{ command: unknown; value: unknown }>,
 }));
 
 vi.mock(import("@t3tools/client-runtime/state/thread-workflows"), async (importOriginal) => ({
@@ -75,8 +75,8 @@ vi.mock(import("../../state/threads"), async (importOriginal) => {
 
 vi.mock(import("../../state/use-atom-command"), async (importOriginal) => ({
   ...(await importOriginal()),
-  useAtomCommand: (() => async () => {
-    state.commandCalls += 1;
+  useAtomCommand: ((command: unknown) => async (value: unknown) => {
+    state.commandCalls.push({ command, value });
     return state.commandResult;
   }) as never,
 }));
@@ -88,6 +88,7 @@ vi.mock(import("../../assets/assetUrls"), async (importOriginal) => ({
 }));
 
 import "~/index.css";
+import { threadEnvironment } from "../../state/threads";
 import { EMPTY_ENVIRONMENT_THREAD_STATE } from "@t3tools/client-runtime/state/threads";
 
 import { act, fakeTimers, render as renderUi } from "../../../test/render";
@@ -95,13 +96,12 @@ import { makeStreamingTimelineFixture, makeThreadProjectionFixture } from "../..
 import { SharedTooltipProvider } from "../ui/shared-tooltip";
 import { ToastProvider } from "../ui/toast";
 import { QueuedRunsControl, type QueuedRunsControlHandle } from "./QueuedRunsControl";
-import { ExpandedImageDialog } from "./ExpandedImageDialog";
 import type { ExpandedImagePreview } from "./ExpandedImagePreview";
 
 function setup() {
   state.workflow = null;
   state.commandResult = undefined;
-  state.commandCalls = 0;
+  state.commandCalls = [];
 }
 
 const baseProps = {
@@ -121,70 +121,52 @@ async function renderQueue(props: Partial<ComponentProps<typeof QueuedRunsContro
   return renderUi(<QueuedRunsControl {...baseProps} {...props} />);
 }
 
-it.each([false, true])(
-  "opens queued images in the existing gallery, pending=%s",
-  async (pending) => {
-    setup();
-    const attachments = ["first.png", "second.png"].map((name) => ({
-      type: "image" as const,
-      id: name,
-      name,
-      mimeType: "image/png",
-      sizeBytes: 128,
-    }));
-    state.workflow = {
-      activeRun: null,
-      queuedRuns: pending
-        ? []
-        : [
-            {
-              run: { id: "run:queued", userMessageId: "message:queued" },
-              text: "Later",
-              attachments,
-            },
-          ],
-    };
-    function QueueWithGallery() {
-      const [preview, setPreview] = useState<ExpandedImagePreview | null>(null);
-      return (
-        <>
-          <QueuedRunsControl
-            {...baseProps}
-            optimisticMessages={
-              pending
-                ? [
-                    {
-                      id: MessageId.make("message:pending"),
-                      inputIntent: "queued_turn",
-                      text: "Later",
-                      attachments: attachments.map((attachment) => ({
-                        ...attachment,
-                        previewUrl: `https://assets.test/${attachment.id}`,
-                      })),
-                    },
-                  ]
-                : []
-            }
-            onImageExpand={setPreview}
-          />
-          {preview ? (
-            <ExpandedImageDialog preview={preview} onClose={() => setPreview(null)} />
-          ) : null}
-        </>
-      );
-    }
-    await using _screen = await renderUi(<QueueWithGallery />);
+it.each([false, true])("opens queued images in the review gallery, pending=%s", async (pending) => {
+  setup();
+  const attachments = ["first.png", "second.png"].map((name) => ({
+    type: "image" as const,
+    id: name,
+    name,
+    mimeType: "image/png",
+    sizeBytes: 128,
+  }));
+  state.workflow = {
+    activeRun: null,
+    queuedRuns: pending
+      ? []
+      : [
+          {
+            run: { id: "run:queued", userMessageId: "message:queued" },
+            text: "Later",
+            attachments,
+          },
+        ],
+  };
+  const onImageExpand = vi.fn();
+  await using _screen = await renderQueue({
+    onImageExpand,
+    optimisticMessages: pending
+      ? [
+          {
+            id: MessageId.make("message:pending"),
+            inputIntent: "queued_turn",
+            text: "Later",
+            attachments: attachments.map((attachment) => ({
+              ...attachment,
+              previewUrl: `https://assets.test/${attachment.id}`,
+            })),
+          },
+        ]
+      : [],
+  });
 
-    await page.getByRole("button", { name: "Preview second.png", exact: true }).click();
-    await expect.element(page.getByRole("dialog")).toBeVisible();
-    await expect.element(page.getByText("second.png (2/2)", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Previous media", exact: true }).click();
-    await expect.element(page.getByText("first.png (1/2)", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Close image preview", exact: true }).click();
-    await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Later", { exact: true })).toBeVisible();
-  },
-);
+  await page.getByRole("button", { name: "Preview second.png", exact: true }).click();
+  expect(onImageExpand).toHaveBeenCalledOnce();
+  const preview = onImageExpand.mock.calls[0]![0] as ExpandedImagePreview;
+  expect(preview.images.map((image) => image.name)).toEqual(["first.png", "second.png"]);
+  expect(preview.index).toBe(1);
+  await expect.element(page.getByText("Later", { exact: true })).toBeVisible();
+});
 
 it("links queued assistant quotes to their source and preserves the citation when editing", async () => {
   setup();
@@ -457,6 +439,89 @@ it("tells the user why Send now was rejected", async () => {
   await vi.waitFor(() => expect(page.getByText(reason).element()).toBeVisible());
 });
 
+it("keeps a row moved below a collapsed queue's fold in view", async () => {
+  setup();
+  state.workflow = {
+    activeRun: { id: "run:active" },
+    canPromoteToSteer: true,
+    queuedRuns: ["first", "second", "third", "fourth"].map((name) => ({
+      run: { id: `run:${name}`, userMessageId: `message:${name}` },
+      text: `The ${name} message`,
+      attachments: [],
+    })),
+  };
+  state.commandResult = AsyncResult.success(undefined);
+  await using _screen = await renderQueue();
+  await page.getByRole("button", { name: "Move queued message down" }).nth(1).click();
+  await expect.element(page.getByText("The second message")).toBeVisible();
+});
+
+it("moves a queued message up and shows the new order before the server confirms", async () => {
+  setup();
+  state.workflow = {
+    activeRun: { id: "run:active" },
+    canPromoteToSteer: true,
+    queuedRuns: ["first", "second", "third"].map((name) => ({
+      run: { id: `run:${name}`, userMessageId: `message:${name}` },
+      text: `The ${name} message`,
+      attachments: [],
+    })),
+  };
+  state.commandResult = AsyncResult.success(undefined);
+  await using _screen = await renderQueue();
+  const shownOrder = () =>
+    page
+      .getByRole("listitem")
+      .elements()
+      .map((row) => row.querySelector("p")?.textContent);
+
+  await page.getByRole("button", { name: "Move queued message up" }).nth(2).click();
+
+  await vi.waitFor(() =>
+    expect(shownOrder()).toEqual(["The first message", "The third message", "The second message"]),
+  );
+  expect(state.commandCalls).toEqual([
+    {
+      command: threadEnvironment.reorderQueuedRun,
+      value: {
+        environmentId: "environment:test",
+        input: { threadId: "thread:test", runId: "run:third", beforeRunId: "run:second" },
+      },
+    },
+  ]);
+});
+
+it("shows the server's order when it settles on one the move did not predict", async () => {
+  setup();
+  const entry = (name: string) => ({
+    run: { id: `run:${name}`, userMessageId: `message:${name}` },
+    text: `The ${name} message`,
+    attachments: [],
+  });
+  const workflow = (names: ReadonlyArray<string>) => ({
+    activeRun: { id: "run:active" },
+    canPromoteToSteer: true,
+    queuedRuns: names.map(entry),
+  });
+  state.workflow = workflow(["first", "second", "third"]);
+  state.commandResult = AsyncResult.success(undefined);
+  await using screen = await renderQueue();
+  await page.getByRole("button", { name: "Move queued message up" }).nth(2).click();
+
+  // Another client moved the first message to the end before this move applied.
+  state.workflow = workflow(["third", "second", "first"]);
+  await screen.rerender(<QueuedRunsControl {...baseProps} />);
+
+  await vi.waitFor(() =>
+    expect(
+      page
+        .getByRole("listitem")
+        .elements()
+        .map((row) => row.querySelector("p")?.textContent),
+    ).toEqual(["The third message", "The second message", "The first message"]),
+  );
+});
+
 it("keeps the send shortcut from the composer while Stop blocks the queued message", async () => {
   setup();
   state.workflow = {
@@ -476,7 +541,7 @@ it("keeps the send shortcut from the composer while Stop blocks the queued messa
 
   await expect.element(page.getByText("Follow up", { exact: true })).toBeVisible();
   expect(ref.current?.steerNext(false)).toBe(true);
-  expect(state.commandCalls).toBe(0);
+  expect(state.commandCalls).toEqual([]);
 });
 
 it("shares the hover tooltip between Remove and Edit and keeps it when Edit is disabled", async () => {

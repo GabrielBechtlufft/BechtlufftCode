@@ -5890,5 +5890,6 @@
   "c0c3aa756405c1df": "Resets {time}",
   "a4a9ebf428fb8071": "Usage limits: {summary}",
   "f7e7b21af75a75b6": "Opens usage limits",
-  "15d35431acfaff37": "No weekly reading yet"
+  "15d35431acfaff37": "No weekly reading yet",
+  "99e045a6f11e2fde": "Could not reorder queued message"
 }

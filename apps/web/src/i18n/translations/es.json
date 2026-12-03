@@ -13292,5 +13292,16 @@
   "4cc9772e657ae667": "El mensaje sigue en la cola.",
   "4ed1dc40a9fb1b93": "Se restablece {time} · en {duration}",
   "a4a9ebf428fb8071": "Límites de uso: {summary}",
-  "15d35431acfaff37": "Aún no hay lectura semanal"
+  "15d35431acfaff37": "Aún no hay lectura semanal",
+  "6d9e50c042a3ee43": "en curso",
+  "d54888b51c70f50a": "Plan completado",
+  "257e45dec7297c87": "Plan de la tarea",
+  "b0d702f9e820900b": "Paso {step} de {total}: {text}, {state}",
+  "99e045a6f11e2fde": "No se pudo reordenar el mensaje en cola",
+  "f4e9d4f53accd836": "Subir el mensaje en cola",
+  "c6741a5da13eccb3": "Bajar el mensaje en cola",
+  "2b5e8f313fba7164": "Arrastra para reordenar el mensaje en cola",
+  "035b0115bf807d00": "Subir",
+  "2b6c4d8b81e325b5": "Bajar",
+  "bfc188804be1fcaf": "pendiente"
 }

@@ -1,3 +1,4 @@
+import type { OrchestrationV2PlanStep } from "@t3tools/contracts";
 import { copySnapshot } from "./copySnapshot";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
@@ -239,6 +240,7 @@ import {
 import { CollapsedComposerStopAction, ComposerPrimaryActions } from "./ComposerPrimaryActions";
 import { createClaudeUsageDetail } from "./ClaudeUsageIndicator";
 import { ComposerFooterPrimaryActions } from "./ComposerFooterControls";
+import { ComposerTaskPlan } from "./ComposerTaskPlan";
 import { ComposerPendingUserInputPanel } from "./ComposerPendingUserInputPanel";
 import { resolveComposerMenuActiveItemId } from "./composerMenuHighlight";
 import { buildPullRequestReferenceContext } from "../pullRequest/pullRequestDetail.logic";
@@ -441,6 +443,7 @@ export interface ChatComposerProps {
   isPreparingWorktree: boolean;
   canSteer: boolean;
   bannerItems: readonly ComposerBannerStackItem[];
+  taskPlan?: ReadonlyArray<OrchestrationV2PlanStep> | null;
   resumeCompactionTokens: number | null;
   keepFullHistory: boolean;
   onToggleKeepFullHistory: () => void;
@@ -3914,6 +3917,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
+          {props.taskPlan ? (
+            <ComposerTaskPlan
+              steps={props.taskPlan}
+              live={phase === "running" || phase === "connecting"}
+            />
+          ) : null}
           {showComposerTopDrawer ? (
             <ComposerBanner.Attachment>
               <ComposerBanner.Root data-chat-composer-top-drawer="true" variant="info">

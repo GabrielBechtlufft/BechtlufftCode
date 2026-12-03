@@ -5882,5 +5882,6 @@
   "c0c3aa756405c1df": "Se restablece {time}",
   "a4a9ebf428fb8071": "Límites de uso: {summary}",
   "f7e7b21af75a75b6": "Abre los límites de uso",
-  "15d35431acfaff37": "Aún no hay lectura semanal"
+  "15d35431acfaff37": "Aún no hay lectura semanal",
+  "99e045a6f11e2fde": "No se pudo reordenar el mensaje en cola"
 }

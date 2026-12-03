@@ -13297,5 +13297,16 @@
   "4cc9772e657ae667": "Le message est toujours en file d’attente.",
   "4ed1dc40a9fb1b93": "Réinitialisation {time} · dans {duration}",
   "a4a9ebf428fb8071": "Limites d’utilisation : {summary}",
-  "15d35431acfaff37": "Pas encore de relevé hebdomadaire"
+  "15d35431acfaff37": "Pas encore de relevé hebdomadaire",
+  "6d9e50c042a3ee43": "en cours",
+  "d54888b51c70f50a": "Plan terminé",
+  "257e45dec7297c87": "Plan de la tâche",
+  "b0d702f9e820900b": "Étape {step} sur {total} : {text}, {state}",
+  "99e045a6f11e2fde": "Impossible de réorganiser le message en file d’attente",
+  "f4e9d4f53accd836": "Monter le message en file d’attente",
+  "c6741a5da13eccb3": "Descendre le message en file d’attente",
+  "2b5e8f313fba7164": "Faites glisser pour réorganiser le message en file d’attente",
+  "035b0115bf807d00": "Monter",
+  "2b6c4d8b81e325b5": "Descendre",
+  "bfc188804be1fcaf": "en attente"
 }

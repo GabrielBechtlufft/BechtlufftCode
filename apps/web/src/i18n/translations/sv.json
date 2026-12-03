@@ -13304,5 +13304,16 @@
   "4cc9772e657ae667": "Meddelandet ligger fortfarande i kön.",
   "4ed1dc40a9fb1b93": "Återställs {time} · om {duration}",
   "a4a9ebf428fb8071": "Användningsgränser: {summary}",
-  "15d35431acfaff37": "Ingen veckoavläsning än"
+  "15d35431acfaff37": "Ingen veckoavläsning än",
+  "6d9e50c042a3ee43": "pågår",
+  "d54888b51c70f50a": "Planen klar",
+  "257e45dec7297c87": "Uppgiftsplan",
+  "b0d702f9e820900b": "Steg {step} av {total}: {text}, {state}",
+  "99e045a6f11e2fde": "Det gick inte att ändra ordning på det köade meddelandet",
+  "f4e9d4f53accd836": "Flytta upp köat meddelande",
+  "c6741a5da13eccb3": "Flytta ned köat meddelande",
+  "2b5e8f313fba7164": "Dra för att ändra ordning på det köade meddelandet",
+  "035b0115bf807d00": "Flytta upp",
+  "2b6c4d8b81e325b5": "Flytta ned",
+  "bfc188804be1fcaf": "väntar"
 }

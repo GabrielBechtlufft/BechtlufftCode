@@ -167,6 +167,10 @@
       "types": "./src/notebookOutput.ts",
       "import": "./src/notebookOutput.ts"
     },
+    "./taskPlan": {
+      "types": "./src/taskPlan.ts",
+      "import": "./src/taskPlan.ts"
+    },
     "./toolOutput": {
       "types": "./src/toolOutput.ts",
       "import": "./src/toolOutput.ts"
