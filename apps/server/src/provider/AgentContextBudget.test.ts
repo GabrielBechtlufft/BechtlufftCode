@@ -144,7 +144,7 @@ const layerAdvertisedTools = McpHttpServer.layerTools.pipe(
 );
 
 // Claude Code loads these tools up front instead of behind ToolSearch, outside this budget.
-it.effect("only request_secret, send_to_user and update_plan ask Claude Code to load up front", () =>
+it.effect("only request_secret, send_to_user and update_plan load up front", () =>
   Effect.gen(function* () {
     const mcp = yield* McpServer.McpServer;
     const alwaysLoad = mcp.tools
