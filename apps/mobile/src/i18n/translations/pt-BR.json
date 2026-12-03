@@ -5882,5 +5882,6 @@
   "c0c3aa756405c1df": "Reinicia {time}",
   "a4a9ebf428fb8071": "Limites de uso: {summary}",
   "f7e7b21af75a75b6": "Abre os limites de uso",
-  "15d35431acfaff37": "Ainda sem leitura semanal"
+  "15d35431acfaff37": "Ainda sem leitura semanal",
+  "99e045a6f11e2fde": "Não foi possível reordenar a mensagem na fila"
 }

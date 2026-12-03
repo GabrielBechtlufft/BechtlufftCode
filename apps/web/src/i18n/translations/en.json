@@ -13305,5 +13305,15 @@
   "4cc9772e657ae667": "The message is still queued.",
   "4ed1dc40a9fb1b93": "Resets {time} · in {duration}",
   "a4a9ebf428fb8071": "Usage limits: {summary}",
-  "15d35431acfaff37": "No weekly reading yet"
+  "15d35431acfaff37": "No weekly reading yet",
+  "6d9e50c042a3ee43": "in progress",
+  "d54888b51c70f50a": "Plan complete",
+  "257e45dec7297c87": "Task plan",
+  "b0d702f9e820900b": "Step {step} of {total}: {text}, {state}",
+  "99e045a6f11e2fde": "Could not reorder queued message",
+  "f4e9d4f53accd836": "Move queued message up",
+  "c6741a5da13eccb3": "Move queued message down",
+  "2b5e8f313fba7164": "Drag to reorder queued message",
+  "035b0115bf807d00": "Move up",
+  "2b6c4d8b81e325b5": "Move down"
 }

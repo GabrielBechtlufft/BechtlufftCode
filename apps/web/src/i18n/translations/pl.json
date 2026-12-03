@@ -13305,5 +13305,15 @@
   "4cc9772e657ae667": "Wiadomość nadal jest w kolejce.",
   "4ed1dc40a9fb1b93": "Reset {time} · za {duration}",
   "a4a9ebf428fb8071": "Limity użycia: {summary}",
-  "15d35431acfaff37": "Brak jeszcze odczytu tygodniowego"
+  "15d35431acfaff37": "Brak jeszcze odczytu tygodniowego",
+  "6d9e50c042a3ee43": "w toku",
+  "d54888b51c70f50a": "Plan ukończony",
+  "257e45dec7297c87": "Plan zadania",
+  "b0d702f9e820900b": "Krok {step} z {total}: {text}, {state}",
+  "99e045a6f11e2fde": "Nie udało się zmienić kolejności wiadomości w kolejce",
+  "f4e9d4f53accd836": "Przesuń wiadomość w kolejce w górę",
+  "c6741a5da13eccb3": "Przesuń wiadomość w kolejce w dół",
+  "2b5e8f313fba7164": "Przeciągnij, aby zmienić kolejność wiadomości w kolejce",
+  "035b0115bf807d00": "Przenieś w górę",
+  "2b6c4d8b81e325b5": "Przenieś w dół"
 }

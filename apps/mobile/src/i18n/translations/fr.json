@@ -5882,5 +5882,6 @@
   "c0c3aa756405c1df": "Réinitialisation {time}",
   "a4a9ebf428fb8071": "Limites d’utilisation : {summary}",
   "f7e7b21af75a75b6": "Ouvre les limites d’utilisation",
-  "15d35431acfaff37": "Pas encore de relevé hebdomadaire"
+  "15d35431acfaff37": "Pas encore de relevé hebdomadaire",
+  "99e045a6f11e2fde": "Impossible de réorganiser le message en file d’attente"
 }
