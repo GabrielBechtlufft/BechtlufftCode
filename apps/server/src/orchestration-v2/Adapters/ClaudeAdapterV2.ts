@@ -2,6 +2,7 @@ import * as DocumentText from "../../provider/DocumentText.ts";
 import {
   compactDynamicToolOutput,
   mcpToolResultOutput,
+  taskPlanFromToolOutput,
   toolOutputImages,
 } from "@t3tools/shared/toolOutput";
 import { makeProviderTextDeltaCoalescer } from "./ProviderTextDeltaCoalescer.ts";
@@ -2928,6 +2929,7 @@ export const CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__t3-code__html_preview",
   "mcp__t3-code__html_render",
   "mcp__t3-code__send_to_user",
+  "mcp__t3-code__update_plan",
   "mcp__t3-code__t3_submit_output",
 ];
 
@@ -12999,6 +13001,23 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                 (toolCall.toolName.startsWith("mcp__") ? withoutForgedMcpApp(output) : output),
               completedAt: yield* DateTime.now,
             });
+            const updatedPlan =
+              parentToolUseId === null && toolCall.toolName === "mcp__t3-code__update_plan"
+                ? taskPlanFromToolOutput(claudeNativeToolOutputValue(output))
+                : undefined;
+            if (updatedPlan !== undefined) {
+              // One card per turn: later calls update this plan in place.
+              yield* emitClaudePlanProjection({
+                context,
+                nativeItemId: `t3-plan:${context.providerTurnId}`,
+                kind: "todo_list",
+                steps: updatedPlan.map((item, index) => ({
+                  id: `step-${index}`,
+                  text: item.content,
+                  status: item.status === "in_progress" ? "running" : item.status,
+                })),
+              }).pipe(Effect.orDie);
+            }
             // Subagents write to the session's shared task store, so their
             // task tools update the parent turn's list. Failed or never-run
             // calls changed nothing.
