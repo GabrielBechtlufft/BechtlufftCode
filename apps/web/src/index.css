@@ -2859,8 +2859,8 @@ code {
 }
 
 /* The fork's "aurora" top: violet to cyan light, a fading grid and a hairline. Only on the
-   standard dark theme, and static, so it costs one paint. */
-html.dark:not([data-theme-selected="true"]) {
+   standard dark theme (no theme id; choosing "dark" still marks a selection), and static. */
+html.dark:not([data-theme-id]) {
   [data-app-sidebar] [data-sidebar="sidebar"] {
     background-image:
       radial-gradient(130% 190px at 0% 0%, rgb(34 211 238 / 20%), transparent 70%),
