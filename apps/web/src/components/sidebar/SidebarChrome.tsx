@@ -192,7 +192,12 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
       <span className="truncate">
         {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
         {"Bechtlufft"}
-        <span className={cn("font-medium", onBackdrop ? "text-white/70" : "text-primary")}>
+        <span
+          className={cn(
+            "font-medium",
+            onBackdrop ? "text-white/70" : "brand-gradient text-primary",
+          )}
+        >
           {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product wordmark */}
           {"Code"}
         </span>
