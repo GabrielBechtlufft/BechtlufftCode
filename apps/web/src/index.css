@@ -2864,13 +2864,15 @@ html.dark:not([data-theme-selected="true"]) {
   [data-app-sidebar] [data-sidebar="sidebar"] {
     background-image:
       radial-gradient(130% 190px at 0% 0%, rgb(34 211 238 / 20%), transparent 70%),
-      linear-gradient(180deg, rgb(130 80 238 / 34%) 0, rgb(130 80 238 / 10%) 130px, transparent 300px),
+      linear-gradient(
+        180deg,
+        rgb(130 80 238 / 34%) 0,
+        rgb(130 80 238 / 10%) 130px,
+        transparent 300px
+      ),
       var(--surface-grain);
     background-repeat: no-repeat, no-repeat, repeat;
-    background-size:
-      auto,
-      auto,
-      var(--surface-grain-size);
+    background-size: auto, auto, var(--surface-grain-size);
   }
 
   [data-slot="sidebar-inset"]::before,
